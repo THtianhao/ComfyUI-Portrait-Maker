@@ -61,6 +61,10 @@ def mmcv_install():
     process_wrap(mim_install + ['mmcv-full'], cwd=root_path)
     pass
 
+def canonical_name(name):
+    # PEP 503: pip may list "tensorflow_cpu" for a requirement written "tensorflow-cpu"
+    return re.sub(r"[-_.]+", "-", name).lower()
+
 def is_installed(name):
     name = name.strip()
     pattern = r'([^<>!=]+)([<>!=]=?)'
@@ -69,7 +73,7 @@ def is_installed(name):
     if match:
         name = match.group(1)
 
-    result = name.lower() in get_installed_packages()
+    result = canonical_name(name) in {canonical_name(p) for p in get_installed_packages()}
     return result
 
 def check_and_install_requirements(file_path):
